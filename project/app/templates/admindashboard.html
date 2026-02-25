@@ -1,0 +1,278 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            height:100vh;
+            overflow:hidden;
+        }
+
+        /* ======= TOP HEADER ======= */
+        .topbar{
+            height:70px;
+            background:#3f5873;
+            color:white;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 25px;
+        }
+
+        .admin-info{
+            display:flex;
+            align-items:center;
+            gap:15px;
+        }
+
+        .admin-img{
+            width:45px;
+            height:45px;
+            border-radius:50%;
+            object-fit:cover;
+            border:2px solid white;
+        }
+
+        .logout-btn{
+            color:#00bfff;
+            font-weight:bold;
+            text-decoration:none;
+        }
+
+        /* ======= MAIN LAYOUT ======= */
+        .container{
+            display:flex;
+            height:calc(100vh - 70px);
+        }
+
+        /* ======= SIDEBAR ======= */
+        .sidebar{
+            width:250px;
+            background:#4a637d;
+            padding-top:20px;
+        }
+
+        .sidebar a{
+            display:block;
+            color:white;
+            padding:15px 20px;
+            text-decoration:none;
+            border-bottom:1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar a:hover{
+            background:#3b5168;
+        }
+
+        /* ======= CONTENT AREA ======= */
+        .content{
+            flex:1;
+            background:#e6e6e6;
+            padding:30px;
+            overflow:auto;
+        }
+
+        .content h2{
+            margin-bottom:10px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="topbar">
+        <div class="admin-info">
+            <img src="{% static data.image %}" alt="Admin" class="admin-img">
+            <h2>Welcome {{ data.name }}</h2>
+        </div>
+
+        <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+    </div>
+
+    <!-- ===== MAIN SECTION ===== -->
+    <div class="container">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <a href="{% url 'add_dept' %}">Add Department</a>
+            <a href="{% url 'show_dept' %}">Show Department</a>
+            <a href="{% url 'add_emp' %}">Add Employee</a>
+            <a href="{% url 'show_emp' %}">Show Employee</a>
+            <a href="#">Employee Query</a>
+            <a href="#">Profile</a>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+            <h2>Dashboard Content Area</h2>
+            
+          {% if messages %}
+  {% for message in messages %}
+    <p>{{ message }}</p>
+  {% endfor %}
+{% endif %}
+
+
+            {% if add_dept %}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Add Department</h4>
+        </div>
+
+        <div class="card-body">
+            <form  action="{% url 'save_dept' %}"method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Department Name</label>
+                    <input type="text" name="deptname" class="form-control" placeholder="Enter Department Name">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Department Description</label>
+                    <input type="text" name="deptdes" class="form-control" placeholder="Enter Description">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Department Head</label>
+                    <input type="text" name="depthead" class="form-control" placeholder="Enter Department Head">
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">
+                    Create Department
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+ 
+{% elif show_dept %}
+  <table border="1">
+    <thead>
+        <tr>
+            <th>S.No</th>
+            <th>Dept_Name</th>
+            <th>Dept_Des</th>
+            <th>Dept_Head</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+         </thead>
+         <tbody>
+            {% for i in all_dept %}
+        <tr>
+            <td>{{forloop.counter}}</td>
+            <td>{{i.dname}}</td>
+            <td>{{i.ddes}}</td>
+            <td>{{i.dhead}}</td>
+            <td><a href=""><button type="submit">Edit</button></a></td>
+            <td><a href=""><button type="submit">Delete</button></a></td>
+        </tr>
+            {% endfor %}
+       </tbody>
+  </table>
+
+{% elif add_emp %}
+<div class="card shadow p-4">
+    <h4 class="mb-4">Add Employee</h4>
+
+    <form action="{% url 'save_emp' %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Employee Name</label>
+            <input type="text" name="name" class="form-control" placeholder="Enter name" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Contact</label>
+            <input type="tel" name="contact" class="form-control" placeholder="Enter contact" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" placeholder="Enter email" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Department</label>
+            <select name="dept" class="form-select" required>
+                <option value="">Select Department</option>
+                {% for d in all_dept %}
+                    <option value="{{ d.id }}">{{ d.dname }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Employee Code</label>
+            <input type="text" name="code" class="form-control" placeholder="Enter code">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Profile Image</label>
+            <input type="file" name="file" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Add Employee
+        </button>
+    </form>
+</div>
+
+
+{% comment %} show emp code  {% endcomment %}
+ {% elif show_emp %}
+  <table border="1">
+    <thead>
+        <tr>
+            <th>S.No</th>
+            <th>Emp_Name</th>
+            <th>Contact</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Emp_code</th>
+            <th>Profile_image</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+         </thead>
+         <tbody>
+        {% for i in all_dept %}
+        <tr>
+            <td>{{forloop.counter}}</td>
+            <td>{{i.ename}}</td>
+            <td>{{i.econtact}}</td>
+            <td>{{i.eemail}}</td>
+            <td>{{i.edep}}</td>
+            <td>{{i.ecode}}</td>
+            <td>{{i.eprofile}}</td>
+            <td><a href=""><button type="submit">Edit</button></a></td>
+            <td><a href=""><button type="submit">Delete</button></a></td>
+        </tr>
+            {% endfor %}
+       </tbody>
+  </table>
+{% endif %}
+
+        </div>
+
+    </div>
+
+</body>
+</html>
