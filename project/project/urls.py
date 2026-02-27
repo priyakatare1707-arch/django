@@ -17,27 +17,29 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from app import views
-
+from django.conf import settings
+from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',views.landing,name='landing'),
-    path('register/',views.register,name='register'),
     path('login/',views.login,name='login'),
-    path('userdashboard/',views.userdashboard,name='userdashboard'),
     path('logout/',views.logout,name='logout'),
+    # path('login_data/',views.login_data,name='login_data'),
     path('admindashboard/',views.admindashboard,name='admindashboard'),
-    path('login1/',views.login1,name='login1'),
-   
-    path('admindashboard/add_dept/',views.add_dept,name='add_dept'),
-    path('admindashboard/show_dept/',views.show_dept,name='show_dept'),
-    path('admindashboard/save_dept/',views.save_dept,name='save_dept'),
+    path('admindashboard/add_dep/',views.add_dep,name='add_dep'),
+    path('admindashboard/show_dep/',views.show_dep,name='show_dep'),
+    path('admindashboard/save_dep/',views.save_dep,name='save_dep'),
     path('admindashboard/add_emp/',views.add_emp,name='add_emp'),
-    path('admindashboard/show_emp/',views.show_emp,name='show_emp'),
     path('admindashboard/save_emp/',views.save_emp,name='save_emp'),
-    #  path('admindashboard/emp_all_qurey/',views.emp_all_qurey,name='emp_all_qurey'),
+    path('admindashboard/show_emp/',views.show_emp,name='show_emp'),
+    path('admindashboard/emp_all_query/',views.emp_all_query,name='emp_all_query'),
+    path('admindashboard/emp_all_query/reply/<int:pk>/',views.reply,name='reply'),
     path('empdashboard/',views.empdashboard,name='empdashboard'),
-   
-    # path('emp_profile',views.emp_profile,name='emp_profile'),
-
-    
-]
+    path('empdashboard/profile/',views.profile,name='profile'),
+    path('empdashboard/settings/',views.settings,name='settings'),
+    path('empdashboard/edit_profile/',views.edit_profile,name='edit_profile'),
+    path('empdashboard/empquery/',views.empquery,name='empquery'),
+    path('empdashboard/querydata/',views.querydata,name='querydata'),
+    path('empdashboard/allquery/',views.allquery,name='allquery'),
+    path('empdashboard/pendingquery/',views.pendingquery,name='pendingquery'),
+]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

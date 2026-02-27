@@ -15,14 +15,12 @@
 
             <div class="card shadow-lg p-4">
                 <h3 class="text-center mb-4">Register</h3>
-                {% if pmsg %}
-                    <p style="color:red;">{{ pmsg }}</p>
-                 {% endif %}
 
                 {% if msg %}
-                    <p style="color:red;">{{ msg }}</p>
+                <div class="alert alert-danger">
+                    {{ msg }}
+                </div>
                 {% endif %}
-
 
                 <form action="{% url 'register' %}" method="POST">
                     {% csrf_token %}
@@ -36,7 +34,7 @@
                         <label class="form-label">Email</label>
                         <input type="email" name="email" value="{{ userdata.email }}" class="form-control" required>
                     </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label">Password</label>
                         <input type="password" name="password" class="form-control" required>
