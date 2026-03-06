@@ -94,6 +94,17 @@ def empdashboard(req):
         return render(req,'empdashboard.html',{'data':emp_data})
     else:
         return redirect('login')
+    
+def search(req):
+    
+    if 'emp_id' in req.session:
+        e_id = req.session.get('emp_id')
+        emp_data = Employee.objects.get(id=e_id)
+        if req.method=='POST':
+            s= req.POST.get('search')
+        return render(req,'empdashboard.html',{'data':emp_data})
+    else:
+        return redirect('login')
 
 def profile(req):
     if 'emp_id' in req.session:
@@ -228,13 +239,24 @@ def reply(req,pk):
     if 'a_data' in req.session:
         a_data =req.session.get('a_data')
         q_data = Query.objects.get(id=pk)
+        print(q_data)
         emp_all_query = Query.objects.all()
-        return render(req,{'data':a_data,'q_data':q_data,'emp_all_query':emp_all_query})
+        return render(req,'admindashboard.html',{'data':a_data,'q_data':q_data,'emp_all_query':emp_all_query})
+    else:
+        return redirect('login')
     
+def a_reply(req,pk):
+    if 'a_data' in req.session:
+        q_old_data = Query.objects.get(id=pk)
+        if req.method == 'POST':
+            ar=req.POST.get('reply')    
+            q_old_data.Reply = ar
+            q_old_data.save()
+        a_data = req.session.get('a_data')
+        emp_all_query = Query.objects.all()
+        return render(req,'admindashboard.html',{'a_data':a_data,'emp_all_query':emp_all_query}) 
 
-
-
-
+    
 def empquery(req):
     if 'emp_id' in req.session:
         e_id = req.session.get('emp_id')
@@ -278,5 +300,43 @@ def pendingquery(req):
         return render(req,'empdashboard.html',{'data':emp_data,'pendingquery':True,'pending':pending})
     else:
         return redirect('login')
+    
+def emp_q_edit(req,pk):
+    if 'emp_id' in req.session:
+        e_id = req.session.get('emp_id')
+        emp_data = Employee.objects.get(id=e_id)
+        old_querydata = Query.objects.get(id=pk)
+        new_dept = Department.objects.all()
+        all_query = Query.objects.filter(Email=emp_data.Email)
+        return render(req,'empdashboard.html',{'data':emp_data,'old_querydata':old_querydata,'new_dept':new_dept,'all_query':all_query})
+    else:
+        return redirect('login')
+
+def updated_querydata(req,pk):
+    if 'emp_id' in req.session:
+        e_id=req.session.get('emp_id')
+        if req.method == "POST":
+            n = req.POST.get('name') 
+            e = req.POST.get('email') 
+            d = req.POST.get('department') 
+            q = req.POST.get('query') 
+            # update = Query.objects.get(e_id=pk)
+            # if update:
+            old_q_data = Query.objects.get(id=pk)
+            old_q_data.Dept, old_q_data.Query = d,q 
+            old_q_data.save()
+            messages.success(req,"Query created....")
+            e_id = req.session.get('emp_id')
+            emp_data = Employee.objects.get(id=e_id)
+            all_query = Query.objects.filter(Email=emp_data.Email)
+            return render(req,'empdashboard.html',{'data':emp_data,'all_query':True,'all_query':all_query})  
+
+def emp_q_delete(req,pk):
+    if 'emp_id' in req.session:
+        e_id=req.session.get('emp_id')
+        emp_data = Employee.objects.get(id=e_id)
+        delete = Query.objects.delete(emp_data=pk)
+        messages.success(req,'Query deleted')
+        return render(req,'empdashboard.html')
 
 # 'all_query':all_query, 'all_query':True,

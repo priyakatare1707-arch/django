@@ -34,6 +34,7 @@ urlpatterns = [
     path('admindashboard/show_emp/',views.show_emp,name='show_emp'),
     path('admindashboard/emp_all_query/',views.emp_all_query,name='emp_all_query'),
     path('admindashboard/emp_all_query/reply/<int:pk>/',views.reply,name='reply'),
+    path('admindashboard/emp_all_query/a_reply/<int:pk>/',views.a_reply,name='a_reply'),
     path('empdashboard/',views.empdashboard,name='empdashboard'),
     path('empdashboard/profile/',views.profile,name='profile'),
     path('empdashboard/settings/',views.settings,name='settings'),
@@ -42,4 +43,8 @@ urlpatterns = [
     path('empdashboard/querydata/',views.querydata,name='querydata'),
     path('empdashboard/allquery/',views.allquery,name='allquery'),
     path('empdashboard/pendingquery/',views.pendingquery,name='pendingquery'),
+    path('empdashboard/all_query/emp_q_edit/<int:pk>/',views.emp_q_edit,name='emp_q_edit'),
+    path('empdashboard/all_query/emp_q_delete/<int:pk>/',views.emp_q_delete,name='emp_q_delete'),
+    path('empdashboard/all_query/updated_querydata/<int:pk>/',views.updated_querydata,name='updated_querydata'),
+
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

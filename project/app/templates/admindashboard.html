@@ -93,10 +93,7 @@
     <!-- ===== HEADER ===== -->
     <div class="topbar">
         <div class="admin-info">
-            {% comment %} <img src="{% static data.image %}" alt="Admin" class="admin-img"> {% endcomment %}
-            
-           <img src="{% static 'images/priya.jpeg' %}" class="admin-img">
-
+            <img src="{% static data.image %}" alt="Admin" class="admin-img">
             <h2>Welcome {{ data.name }}</h2>
         </div>
 
@@ -177,6 +174,9 @@
                             <th>Dep Name</th>
                             <th>Dep Desc</th>
                             <th>Dep Head</th>
+                            <th>Edit</th>
+                            <th>Delete</th>
+                       
                         </tr>
 
                     </thead>
@@ -187,10 +187,13 @@
                             <td>{{i.Dep_name}}</td>
                             <td>{{i.Dep_desc}}</td>
                             <td>{{i.Dep_head}}</td>
+                            <td><a href="#"><button type="submit">Edit</button></a></td>
+                            <td><a href="#"><button type="submit">Delete</button></a></td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
+
             {% elif add_emp %}
                 <form action="{% url 'save_emp' %}" method="post" enctype="multipart/form-data" class="p-4 border rounded shadow-sm bg-light">
                     {% csrf_token %}
@@ -290,17 +293,40 @@
                             <td>{{i.Email}}</td>
                             <td>{{i.Dept}}</td>
                             <td>{{i.Query}}</td>
-                            <td>{{i.Status}}</td>
-                            <td>Edit</td>
-                            <td>Delete</td>
-                            <td><a href="{% url 'reply' pk=i.id %}" >Reply</a></td>
+                            <td>
+                                {% if i.Reply %}
+                                    Done
+                                {% else %}
+                                    {{i.Status}}
+                                {% endif %}
+                            </td>
+                            <td>{% if i.Reply %}
+                                    NA
+                                {% else %}
+                                    Edit
+                                {% endif %}
+                            </td>
+                            <td>{% if i.Reply %}
+                                    NA
+                                {% else %}
+                                    Delete
+                                {% endif %}</td>
+                            {% comment %} <td><a href="{% url 'reply' pk=i.id %}" >Reply</a></td> {% endcomment %}
+                            {% comment %} <td>{{i.Reply}}</td> {% endcomment %}
+                            <td>
+                                {% if i.Reply %}
+                                    {{i.Reply}}
+                                {% else %}
+                                <a href="{% url 'reply' pk=i.id %}">Reply</a>
+                                {% endif %}    
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
 
                 {% if q_data %}
-                <form action="" method="post">
+                <form action="{% url 'a_reply' pk=q_data.id %}" method="post">
                     {% csrf_token %}
                     Name: <input type="text" name="name" value="{{q_data.Name}}" id=""><br><br>
                     Email: <input type="email" name="email" value="{{q_data.Email}}" id=""><br><br>
@@ -311,9 +337,7 @@
                 </form>
                 {% endif %}
             </div>
-
             {% endif %}
-
         </div>
 
     </div>

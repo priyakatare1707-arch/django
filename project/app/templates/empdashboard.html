@@ -127,16 +127,10 @@
                 <div style="display:flex; justify-content:center; margin-top:40px;">
                     <div style="width:400px; background:white; padding:25px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.2);">
 
-     <div style="text-align:center; margin-bottom:20px;">
-        {% if data.Image %}
-        <img src="{{ data.Image.url }}" alt=""
-             style="width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid #3f5873;">
-       {% else %}
-        <img src="{% static 'images/priya.jpeg' %}" alt=""
-             style="width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid #3f5873;">
-         {% endif %}
-    </div>
-
+                        <div style="text-align:center; margin-bottom:20px;">
+                            <img src="{{ data.Image }}" alt=""
+                                style="width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid #3f5873;">
+                        </div>
 
                         <label><b>Name</b></label>
                         <input type="text" value="{{ data.Name }}" readonly 
@@ -164,13 +158,10 @@
             <div style="display:flex; justify-content:center; margin-top:40px;">
                 <div style="width:400px; background:white; padding:25px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.2);">
 
-                 <div style="text-align:center; margin-bottom:20px;">
-                        <img src="{{ data.Image }}" alt=""
+                    <div style="text-align:center; margin-bottom:20px;">
+                        <img src="{{ data.Image.url }}" alt=""
                             style="width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid #3f5873;">
-                    </div> 
-                    
-
-
+                    </div>
 
                     <label><b>Name</b></label>
                     <input type="text" value="{{ data.Name }}" readonly 
@@ -212,6 +203,9 @@
                 {% endif %}
                 <form action="{% url 'querydata' %}" method="post">
                     {% csrf_token %}
+                    search:<input type="search" name="search" >
+                    <button   type="submit" >search</button>
+                    <
                     Name: <input type="text" name="name" value="{{data.Name}}" readonly>
                     Email: <input type="email" name="email" value={{data.Email}} readonly>
                     Department: <select name="department">
@@ -227,7 +221,7 @@
                 </form>
             </div>
 
-            {% elif all_query %}
+            {% elif all_query %}  
             <div>
                 All Query
                 <table border="1">
@@ -241,6 +235,7 @@
                             <th>Status</th>
                             <th>Edit</th>
                             <th>Delete</th>
+                            <th>A_reply</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -252,12 +247,43 @@
                             <td>{{i.Dept}}</td>
                             <td>{{i.Query}}</td>
                             <td>{{i.Status}}</td>
-                            <td>Edit</td>
-                            <td>Delete</td>
+                            <td>{% if i.Reply %}
+                                    NA
+                                {% else %}
+                                    <a href="{% url 'emp_q_edit' pk=i.id %}">Edit</a>
+                                {% endif %}
+                            </td>
+                            <td>{% if i.Reply %}
+                                    NA
+                                {% else %}
+                                    <a href="{% url 'emp_q_delete' pk=i.id %}">Delete</a>
+                                {% endif %}</td>
+                            <td>{{i.Reply}}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
+
+                {% if old_querydata %}
+                    <div>
+                    Query Update Form 
+                    <form action="{% url 'updated_querydata' pk=old_querydata.id %}" method="post">
+                        {% csrf_token %}
+                        Name: <input type="text" name="name" value="{{old_querydata.Name}}" readonly>
+                        Email: <input type="email" name="email" value="{{old_querydata.Email}}" readonly>
+                        Department: <select name="department">
+                            <option value="">Select anyone</option>
+                            {% for i in new_dept %}
+                            <option value="{{i.Dep_name}}">{{i.Dep_name}}</option>
+                            {% endfor %}
+                        </select>
+                    
+                        Query: <input type="text" name="query" value="{{old_querydata.Query}}">
+
+                        <input type="submit" value="Update">
+                    </form>
+                    {% endif %}
+                </div>
             </div>
 
             {% elif pendingquery %}
@@ -292,11 +318,6 @@
                     </tbody>
                 </table>
             </div>
-
-
-
-            
-
 
 {% endif %}
 </body>
